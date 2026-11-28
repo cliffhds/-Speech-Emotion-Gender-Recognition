@@ -1,0 +1,56 @@
+[
+  {
+    "filename": "sample_angry_female_en.wav",
+    "label": "Angry | Female (English Studio)",
+    "true_emotion": "angry",
+    "true_gender": "female",
+    "language": "en",
+    "source": "studio",
+    "speaker_id": "studio_actor_10"
+  },
+  {
+    "filename": "sample_angry_male_id.wav",
+    "label": "Angry | Male (Indonesian Manual)",
+    "true_emotion": "angry",
+    "true_gender": "male",
+    "language": "id",
+    "source": "friend_dataset",
+    "speaker_id": "friend_clifford"
+  },
+  {
+    "filename": "sample_happy_female_id.wav",
+    "label": "Happy | Female (Indonesian Manual)",
+    "true_emotion": "happy",
+    "true_gender": "female",
+    "language": "id",
+    "source": "friend_dataset",
+    "speaker_id": "friend_clifford"
+  },
+  {
+    "filename": "sample_happy_male_en.wav",
+    "label": "Happy | Male (English Studio)",
+    "true_emotion": "happy",
+    "true_gender": "male",
+    "language": "en",
+    "source": "studio",
+    "speaker_id": "studio_actor_15"
+  },
+  {
+    "filename": "sample_sad_female_en.wav",
+    "label": "Sad | Female (English Studio)",
+    "true_emotion": "sad",
+    "true_gender": "female",
+    "language": "en",
+    "source": "studio",
+    "speaker_id": "studio_actor_10"
+  },
+  {
+    "filename": "sample_sad_male_id.wav",
+    "label": "Sad | Male (Indonesian Manual)",
+    "true_emotion": "sad",
+    "true_gender": "male",
+    "language": "id",
+    "source": "friend_dataset",
+    "speaker_id": "friend_clifford"
+  }
+]

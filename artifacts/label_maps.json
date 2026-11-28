@@ -1,0 +1,14 @@
+{
+  "gender_to_id": {
+    "female": 0,
+    "male": 1
+  },
+  "emotion_to_id": {
+    "angry": 0,
+    "happy": 1,
+    "sad": 2
+  },
+  "sample_rate": 16000,
+  "duration_seconds": 3.0,
+  "n_mfcc": 40
+}

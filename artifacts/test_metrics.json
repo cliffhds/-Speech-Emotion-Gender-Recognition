@@ -1,0 +1,18 @@
+{
+  "emotion_test_accuracy": 0.5179856115107914,
+  "emotion_test_macro_f1": 0.4558265582655827,
+  "majority_class_baseline_train": 0.33811475409836067,
+  "test_samples": 139,
+  "per_gender_emotion_metrics": {
+    "female": {
+      "n_samples": 82,
+      "accuracy": 0.5609756097560976,
+      "macro_f1": 0.49323259479002507
+    },
+    "male": {
+      "n_samples": 57,
+      "accuracy": 0.45614035087719296,
+      "macro_f1": 0.3926166426166426
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "sample_rate": 16000,
+  "duration_seconds": 3.0,
+  "n_mfcc": 40,
+  "n_fft": 1024,
+  "hop_length": 512,
+  "top_db": 30,
+  "expected_feature_shape": [
+    40,
+    94,
+    3
+  ],
+  "normalization": "training-set z-score; parameters stored in mfcc_normalization.npz"
+}
