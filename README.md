@@ -34,19 +34,3 @@ Streamlit web application for real-time **Speech Emotion Recognition (`angry`, `
 │   ├── metadata.csv
 │   └── plots/                  # Notebook EDA & confusion matrix PNGs
 └── sample_audio/               # 6 held-out Test Set WAV samples + samples_manifest.json
-```
-
-## Run Locally
-```bash
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# macOS / Linux:
-# source .venv/bin/activate
-
-pip install -r requirements.txt
-streamlit run app.py
-```
-
-## Deploy to GitHub & Streamlit Community Cloud
-See [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) for the complete step-by-step walkthrough.
