@@ -3,6 +3,16 @@
 **IS794 Deep Learning — Group 8 Inside Out, Class A**  
 **Information Systems Study Program, Universitas Multimedia Nusantara (UMN)**
 
+## Research Poster
+
+<p align="center">
+  <img src="assets/research-poster.png" alt="Research poster: Speech Emotion and Gender Recognition Using MFCC and a Multi-Output 2D CNN" width="850">
+</p>
+
+<p align="center">
+  <a href="assets/research-poster.pdf">View or download the poster as PDF</a>
+</p>
+
 This project develops a speech classification system that predicts a speaker's vocal emotion and gender from audio. It uses Mel-Frequency Cepstral Coefficients (MFCC), Delta, and Delta-Delta features as input to a Multi-Output 2D Convolutional Neural Network (CNN). A Streamlit application provides an interface for audio upload, microphone recording, prediction, and result visualization.
 
 **Research title (Indonesian):** *Klasifikasi Emosi dan Jenis Kelamin Berdasarkan Fitur Audio Mel-Frequency Cepstral Coefficients (MFCC) Menggunakan Multi-Output 2D Convolutional Neural Network.*
