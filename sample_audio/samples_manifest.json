@@ -1,56 +1,56 @@
 [
   {
-    "filename": "sample_angry_female_en.wav",
-    "label": "Angry | Female (English Studio)",
+    "filename": "ravdess_test_angry.wav",
+    "label": "Angry | English studio (RAVDESS, held-out test)",
     "true_emotion": "angry",
-    "true_gender": "female",
     "language": "en",
-    "source": "studio",
-    "speaker_id": "studio_actor_10"
+    "source": "ravdess",
+    "split": "test",
+    "speaker_id": "ravdess_actor_04"
   },
   {
-    "filename": "sample_angry_male_id.wav",
-    "label": "Angry | Male (Indonesian Manual)",
+    "filename": "ravdess_test_happy.wav",
+    "label": "Happy | English studio (RAVDESS, held-out test)",
+    "true_emotion": "happy",
+    "language": "en",
+    "source": "ravdess",
+    "split": "test",
+    "speaker_id": "ravdess_actor_04"
+  },
+  {
+    "filename": "ravdess_test_sad.wav",
+    "label": "Sad | English studio (RAVDESS, held-out test)",
+    "true_emotion": "sad",
+    "language": "en",
+    "source": "ravdess",
+    "split": "test",
+    "speaker_id": "ravdess_actor_04"
+  },
+  {
+    "filename": "indonesian_validation_angry.wav",
+    "label": "Angry | Indonesian recording (validation split, NOT held-out test)",
     "true_emotion": "angry",
-    "true_gender": "male",
     "language": "id",
     "source": "friend_dataset",
-    "speaker_id": "friend_clifford"
+    "split": "val",
+    "speaker_id": "friend_batch_01"
   },
   {
-    "filename": "sample_happy_female_id.wav",
-    "label": "Happy | Female (Indonesian Manual)",
+    "filename": "indonesian_validation_happy.wav",
+    "label": "Happy | Indonesian recording (validation split, NOT held-out test)",
     "true_emotion": "happy",
-    "true_gender": "female",
     "language": "id",
     "source": "friend_dataset",
-    "speaker_id": "friend_clifford"
+    "split": "val",
+    "speaker_id": "friend_batch_01"
   },
   {
-    "filename": "sample_happy_male_en.wav",
-    "label": "Happy | Male (English Studio)",
-    "true_emotion": "happy",
-    "true_gender": "male",
-    "language": "en",
-    "source": "studio",
-    "speaker_id": "studio_actor_15"
-  },
-  {
-    "filename": "sample_sad_female_en.wav",
-    "label": "Sad | Female (English Studio)",
+    "filename": "indonesian_validation_sad.wav",
+    "label": "Sad | Indonesian recording (validation split, NOT held-out test)",
     "true_emotion": "sad",
-    "true_gender": "female",
-    "language": "en",
-    "source": "studio",
-    "speaker_id": "studio_actor_10"
-  },
-  {
-    "filename": "sample_sad_male_id.wav",
-    "label": "Sad | Male (Indonesian Manual)",
-    "true_emotion": "sad",
-    "true_gender": "male",
     "language": "id",
     "source": "friend_dataset",
-    "speaker_id": "friend_clifford"
+    "split": "val",
+    "speaker_id": "friend_batch_01"
   }
 ]

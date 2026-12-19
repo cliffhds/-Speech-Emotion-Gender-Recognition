@@ -1,1 +1,1 @@
-"""Core modules for Speech Emotion & Gender Recognition Streamlit app."""
+"""Core modules for the Speech Emotion Recognition Streamlit app."""

@@ -1,9 +1,8 @@
-streamlit>=1.39.0
-tensorflow-cpu>=2.18.0; sys_platform == "linux"
-tensorflow>=2.18.0; sys_platform != "linux"
+streamlit>=1.50.0
+tensorflow-cpu>=2.20.0,<2.23; sys_platform == "linux"
+tensorflow>=2.20.0,<2.23; sys_platform != "linux"
 librosa>=0.10.2
 soundfile>=0.12.1
-h5py>=3.11.0
 numpy>=1.26.4
 pandas>=2.1.0
 plotly>=5.20.0

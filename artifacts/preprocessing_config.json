@@ -1,14 +1,23 @@
 {
   "sample_rate": 16000,
   "duration_seconds": 3.0,
+  "n_samples": 48000,
+  "trim_top_db": 30,
   "n_mfcc": 40,
   "n_fft": 1024,
   "hop_length": 512,
-  "top_db": 30,
-  "expected_feature_shape": [
-    40,
-    94,
-    3
-  ],
-  "normalization": "training-set z-score; parameters stored in mfcc_normalization.npz"
+  "prosodic_feature_names": [
+    "f0_mean",
+    "f0_std",
+    "f0_min",
+    "f0_max",
+    "f0_range",
+    "f0_median",
+    "f0_slope",
+    "voiced_ratio",
+    "rms_mean",
+    "rms_std",
+    "zcr_mean",
+    "segments_per_sec"
+  ]
 }
