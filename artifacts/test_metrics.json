@@ -1,5 +1,5 @@
 {
-  "model": "small multi-input CNN (MFCC 40x94x3 + 12 prosodic features), emotion only",
+  "model": "small multi-input CNN (MFCC 40x94x3 + 12 prosodic features) for emotion; separate MFCC-only CNN for gender",
   "n_clips": 697,
   "test_samples": 156,
   "emotion_test_accuracy_mean_3_seeds": 0.5384615384615384,
@@ -63,5 +63,58 @@
       "val_loss": 1.0092387199401855
     }
   ],
-  "note": "Non-studio test is one batch of 60 clips; no Indonesian test set. Report the 3-seed mean, not the saved model's score."
+  "note": "Non-studio test is one batch of 60 clips; no Indonesian test set. Report the 3-seed mean, not the saved model's score.",
+  "gender_model": {
+    "description": "MFCC-only gender CNN trained in the modelling notebook on the same 697 clips and the same group-based split as the emotion model.",
+    "file": "artifacts/gender_model/gender_cnn_best.keras",
+    "test_samples": 156,
+    "saved_model_seed": 44,
+    "selected_by": "lowest validation loss over seeds 42, 43, 44",
+    "gender_accuracy": 0.8076923076923077,
+    "gender_macro_f1": 0.8012907608695652,
+    "gender_accuracy_studio_ravdess": 0.90625,
+    "n_studio": 96,
+    "gender_accuracy_non_studio": 0.65,
+    "n_non_studio": 60,
+    "female_recall": 0.6282051282051282,
+    "male_recall": 0.9871794871794872,
+    "seed_mean_test_accuracy": 0.7606837606837606,
+    "seed_std_test_accuracy": 0.04502416133697752,
+    "per_seed": [
+      {
+        "seed": 42,
+        "epochs": 47,
+        "val_loss": 0.2971310317516327,
+        "val_acc": 0.8661417365074158,
+        "test_acc": 0.717948717948718,
+        "test_macro_f1": 0.695906432748538
+      },
+      {
+        "seed": 43,
+        "epochs": 58,
+        "val_loss": 0.27751633524894714,
+        "val_acc": 0.8818897604942322,
+        "test_acc": 0.7564102564102564,
+        "test_macro_f1": 0.7427083333333333
+      },
+      {
+        "seed": 44,
+        "epochs": 63,
+        "val_loss": 0.2438381314277649,
+        "val_acc": 0.9212598204612732,
+        "test_acc": 0.8076923076923077,
+        "test_macro_f1": 0.8012907608695652
+      }
+    ],
+    "confusion_true_female_pred_female_male": [
+      49,
+      29
+    ],
+    "confusion_true_male_pred_female_male": [
+      1,
+      77
+    ],
+    "chance_level": 0.5,
+    "note": "Test = 156 clips from only five speakers (four RAVDESS actors and one non-studio batch), so accuracy depends heavily on one female actor and one batch. Non-studio gender labels are not independently verified. Report the 3-seed mean (76.1% +/- 4.5), not only the saved model's score."
+  }
 }

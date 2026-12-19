@@ -1,4 +1,8 @@
-"""Streamlit app for Speech Emotion Recognition (angry / happy / sad), multi-input 2D CNN."""
+"""Streamlit app for Speech Emotion and Gender Recognition.
+
+Emotion (angry / happy / sad): multi-input 2D CNN (MFCC + prosodic features).
+Gender (female / male): a separate MFCC-only 2D CNN trained on the same split.
+"""
 
 from __future__ import annotations
 
@@ -12,9 +16,11 @@ from src.audio_pipeline import (
     load_preprocessing_artifacts,
     preprocess_audio,
 )
+from src.gender_model import load_gender_bundle, predict_gender
 from src.model_utils import load_cnn_model, predict_emotion
 from src.visualizations import (
     EMOTION_COLORS,
+    GENDER_COLORS,
     plot_mfcc_channels,
     plot_probability_bars,
     plot_waveforms,
@@ -30,8 +36,13 @@ EMOTION_BADGES = {
     "sad": "😢 Sad",
 }
 
+GENDER_BADGES = {
+    "female": "👩 Female",
+    "male": "👨 Male",
+}
+
 st.set_page_config(
-    page_title="Speech Emotion Recognition | Group 8",
+    page_title="Speech Emotion & Gender Recognition | Group 8",
     page_icon="🎙️",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -64,11 +75,12 @@ st.markdown(
 )
 
 
-@st.cache_resource(show_spinner="Loading CNN model & preprocessing artifacts...")
+@st.cache_resource(show_spinner="Loading CNN models & preprocessing artifacts...")
 def get_runtime_bundle():
     artifacts = load_preprocessing_artifacts(ARTIFACTS_DIR)
     model = load_cnn_model(ARTIFACTS_DIR / "emotion_cnn_best.keras")
-    return artifacts, model
+    gender_bundle = load_gender_bundle(ARTIFACTS_DIR / "gender_model")
+    return artifacts, model, gender_bundle
 
 
 @st.cache_data
@@ -80,13 +92,13 @@ def load_app_metadata():
     return test_metrics, samples_manifest
 
 
-artifacts, model = get_runtime_bundle()
+artifacts, model, gender_bundle = get_runtime_bundle()
 test_metrics, samples_manifest = load_app_metadata()
 
 
 def render_sidebar():
     with st.sidebar:
-        st.title("🎙️ Speech Emotion CNN")
+        st.title("🎙️ Speech Emotion & Gender CNN")
         st.caption("IS794 Deep Learning — Group 8 (Emotion), Class A")
 
         st.divider()
@@ -101,6 +113,17 @@ def render_sidebar():
             f"Macro-F1 {test_metrics['emotion_test_macro_f1_mean_3_seeds']:.3f} "
             f"± {test_metrics['emotion_test_macro_f1_std']:.3f}. "
             "Weak on non-studio recordings; see the About tab."
+        )
+        gm = test_metrics["gender_model"]
+        st.metric(
+            "Gender accuracy (test, 156 clips)",
+            f"{gm['gender_accuracy'] * 100:.1f}%",
+            f"studio {gm['gender_accuracy_studio_ravdess'] * 100:.0f}% | non-studio {gm['gender_accuracy_non_studio'] * 100:.0f}%",
+            delta_color="off",
+        )
+        st.caption(
+            f"Gender comes from a separate MFCC-only CNN. 3-seed mean {gm['seed_mean_test_accuracy'] * 100:.1f}% "
+            f"± {gm['seed_std_test_accuracy'] * 100:.1f}. It is weak on non-studio audio and tends to label female voices as male."
         )
 
         st.markdown(
@@ -141,7 +164,9 @@ def render_inference_result(
 ):
     emo_label = result["emotion_prediction"]
 
-    c1, c2 = st.columns([1.2, 1.0])
+    gender_label = result["gender_prediction"]
+
+    c1, c2, c3 = st.columns([1.0, 1.0, 1.0])
     with c1:
         st.markdown(
             f"""
@@ -154,6 +179,17 @@ def render_inference_result(
             unsafe_allow_html=True,
         )
     with c2:
+        st.markdown(
+            f"""
+            <div class="metric-card">
+                <div class="pred-title">Predicted Gender</div>
+                <div class="pred-value">{GENDER_BADGES.get(gender_label, gender_label.title())}</div>
+                <div>Model confidence: <strong>{result['gender_confidence'] * 100:.1f}%</strong></div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with c3:
         window_note = (
             "Zero-padded to 3.0s"
             if prep.was_padded
@@ -173,8 +209,10 @@ def render_inference_result(
         )
 
     st.caption(
-        "Confidence is the model's own softmax output, not a measure of how likely it is "
-        "to be right. On non-studio recordings the model is only slightly better than chance."
+        "Confidence is each model's own softmax output, not a measure of how likely it is "
+        "to be right. Emotion is predicted by the multi-input CNN and gender by a separate "
+        "MFCC-only CNN. On non-studio recordings emotion is only slightly better than chance, and "
+        "gender is unreliable, especially for female voices (see the About tab)."
     )
     if prep.pad_ratio > 0.5:
         st.warning(
@@ -185,9 +223,13 @@ def render_inference_result(
     if ground_truth is not None:
         emo_match = emo_label == ground_truth["true_emotion"]
         lang_text = "English (studio)" if ground_truth["language"] == "en" else "Indonesian (manual recording)"
+        gender_match = gender_label == ground_truth["true_gender"]
+        gender_note = "" if ground_truth.get("gender_label_verified", True) else ", label unverified"
         msg = (
             f"**Ground Truth:** Emotion = `{ground_truth['true_emotion'].title()}` "
             f"({'✅ Match' if emo_match else '❌ Mismatch'}) | "
+            f"Gender = `{ground_truth['true_gender'].title()}` "
+            f"({'✅ Match' if gender_match else '❌ Mismatch'}{gender_note}) | "
             f"Split: `{ground_truth['split']}` | "
             f"Source: `{ground_truth['speaker_id']}` ({lang_text})"
         )
@@ -196,14 +238,21 @@ def render_inference_result(
         else:
             st.info(msg)
 
-    st.plotly_chart(
-        plot_probability_bars(
-            result["emotion_probabilities"],
-            EMOTION_COLORS,
-            "Emotion Probability Distribution",
-        ),
-        width="stretch",
-    )
+    p1, p2 = st.columns(2)
+    with p1:
+        st.plotly_chart(
+            plot_probability_bars(
+                result["emotion_probabilities"], EMOTION_COLORS, "Emotion Probability Distribution"
+            ),
+            width="stretch",
+        )
+    with p2:
+        st.plotly_chart(
+            plot_probability_bars(
+                result["gender_probabilities"], GENDER_COLORS, "Gender Probability Distribution"
+            ),
+            width="stretch",
+        )
 
     st.subheader("Acoustic Signal & 3-Channel CNN Input Features")
     st.plotly_chart(
@@ -217,11 +266,12 @@ def render_inference_result(
 
 
 def render_live_inference():
-    st.title("🎙️ Live Speech Emotion Inference")
+    st.title("🎙️ Live Speech Emotion & Gender Inference")
     st.markdown(
-        "Test the trained multi-input 2D CNN (MFCC + prosodic features) using a built-in "
-        "clip, an uploaded audio file, or a live microphone recording. The model predicts "
-        "**emotion only** (angry, happy or sad); it does not predict gender or transcribe speech."
+        "Test the trained CNNs using a built-in clip, an uploaded audio file, or a live "
+        "microphone recording. **Emotion** (angry, happy or sad) comes from the multi-input 2D CNN "
+        "(MFCC + prosodic features). **Gender** (female or male) comes from a separate "
+        "MFCC-only CNN. The app does not transcribe speech."
     )
 
     input_mode = st.radio(
@@ -278,7 +328,7 @@ def render_live_inference():
 
     if audio_path is not None or audio_bytes is not None:
         try:
-            with st.spinner("Extracting MFCC and prosodic features and running CNN inference..."):
+            with st.spinner("Extracting features and running both CNNs..."):
                 source = audio_path if audio_path is not None else audio_bytes
                 prep = preprocess_audio(
                     audio_source=source,
@@ -286,11 +336,12 @@ def render_live_inference():
                     filename_hint=filename_hint,
                 )
                 result = predict_emotion(model, prep, artifacts)
+                result.update(predict_gender(gender_bundle, prep))
             render_inference_result(prep, result, ground_truth=ground_truth)
         except Exception as exc:
             st.error(f"Could not process this audio clip: {exc}")
     else:
-        st.info("Provide or record an audio clip above to run emotion prediction.")
+        st.info("Provide or record an audio clip above to run emotion and gender prediction.")
 
     with st.expander("How preprocessing works (Notebook Pipeline Notes / Catatan Pipeline)"):
         st.markdown(
@@ -302,6 +353,7 @@ def render_live_inference():
             5. **3D Acoustic Tensor `(40, 94, 3)`:** Extracts `40` MFCCs (`n_fft=1024`, `hop_length=512`), first-order **delta** and second-order **delta-delta**.
             6. **12 Prosodic Features:** pitch (F0 mean, std, min, max, range, median, slope), voiced ratio, RMS mean and std, zero-crossing rate, and voiced segments per second.
             7. **Z-score Normalization:** MFCC channels and prosodic features are normalized with the **training-set** mean and std (`feature_normalization.npz`), not with statistics of the new clip.
+            8. **Gender model:** the same audio and raw MFCC features are normalized with the gender model's train-only statistics (`artifacts/gender_model/gender_mfcc_normalization.npz`) and passed to a separate MFCC-only CNN (`gender_cnn_best.keras`).
             """
         )
 
@@ -311,9 +363,9 @@ def render_about():
     tm = test_metrics
     st.markdown(
         f"""
-        The model is a small multi-input CNN (about 6.5k parameters). One branch reads the
-        `(40, 94, 3)` MFCC tensor and another reads 12 prosodic features. It outputs
-        **three emotion classes** and nothing else.
+        **Emotion** is predicted by a small multi-input CNN (about 6.5k parameters). One branch
+        reads the `(40, 94, 3)` MFCC tensor and another reads 12 prosodic features. It outputs
+        three emotion classes.
 
         | Test result ({tm['test_samples']} clips, mean of 3 seeds) | Value |
         | --- | --- |
@@ -341,7 +393,39 @@ def render_about():
         - Built-in Indonesian clips are from the validation split, not held-out test clips.
         """
     )
-    st.image(str(ARTIFACTS_DIR / "plots" / "cm_overall.png"), caption="Confusion matrix on the test set (seed 42)")
+    st.image(str(ARTIFACTS_DIR / "plots" / "cm_overall.png"), caption="Emotion confusion matrix on the test set (seed 42)")
+
+    gm = tm["gender_model"]
+    st.subheader("Gender recognition")
+    st.markdown(
+        f"""
+        Gender comes from a **separate MFCC-only CNN** trained in the modelling notebook on the
+        same 697 clips and the same group-based split as the emotion model (seeds 42, 43, 44; the
+        saved model is the one with the lowest validation loss).
+
+        | Gender result ({gm['test_samples']} test clips, saved model) | Accuracy |
+        | --- | --- |
+        | Overall | {gm['gender_accuracy'] * 100:.1f}% |
+        | Overall, mean of 3 seeds | {gm['seed_mean_test_accuracy'] * 100:.1f}% ± {gm['seed_std_test_accuracy'] * 100:.1f} |
+        | Studio RAVDESS ({gm['n_studio']} clips) | {gm['gender_accuracy_studio_ravdess'] * 100:.1f}% |
+        | Non-studio recordings ({gm['n_non_studio']} clips) | {gm['gender_accuracy_non_studio'] * 100:.1f}% |
+        | Female recall / male recall | {gm['female_recall'] * 100:.0f}% / {gm['male_recall'] * 100:.0f}% |
+        | Chance level (2 classes) | 50% |
+
+        - Almost all errors are female voices predicted as male. The non-studio training data has
+          only 30 clips (22 female, 8 male), and every non-studio validation clip is labelled male.
+        - The test set has only five speakers (four RAVDESS actors and one non-studio batch), so
+          one difficult actor or batch moves the accuracy by several points.
+        - Gender labels of the non-studio recordings are not independently verified, so the
+          non-studio figure is uncertain in itself.
+        - Gender is predicted from voice acoustics only. It is not a statement about anyone's
+          identity, and the model should not be used to make decisions about people.
+        """
+    )
+    st.image(
+        str(ARTIFACTS_DIR / "gender_model" / "confusion_matrix_gender_test.png"),
+        caption="Gender confusion matrix on the 156-clip test set (saved model)",
+    )
 
 
 tab_live, tab_about = st.tabs(["🎙️ Live Inference", "ℹ️ About the Model"])

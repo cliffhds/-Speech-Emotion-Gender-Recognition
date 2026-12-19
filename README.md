@@ -1,11 +1,11 @@
-# Speech Emotion Recognition Using MFCC and Prosodic Features with a Multi-Input 2D CNN
+# Speech Emotion and Gender Recognition Using MFCC Features and 2D CNNs
 
 **IS794 Deep Learning — Group 8 Inside Out, Class A**  
 **Information Systems Study Program, Universitas Multimedia Nusantara (UMN)**
 
-> **Version note:** This version of the project predicts **emotion only** (Angry, Happy, Sad). An earlier version predicted emotion and gender with a multi-output CNN. The research poster in `assets/` still shows that earlier version (699 clips, multi-output model), so its numbers do not match this README.
+> **Version note:** The deployed app uses **two models**. **Emotion** (Angry, Happy, Sad) is predicted by the newer multi-input CNN (MFCC + prosodic features, 697 clips, group-based split). **Gender** (Female, Male) is predicted by a separate MFCC-only CNN, trained in the same notebook on the same 697 clips and the same group-based split. The research poster in `assets/` describes the earlier multi-output version, so its numbers (including its 82% gender accuracy) are superseded by this README.
 
-## Research Poster
+## Research Poster (earlier version)
 
 <p align="center">
   <img src="assets/research-poster.png" alt="Research poster of the earlier multi-output version" width="850">
@@ -15,7 +15,7 @@
   <a href="assets/research-poster.pdf">View or download the poster as PDF</a>
 </p>
 
-This project classifies the vocal emotion of a speaker from audio. It combines Mel-Frequency Cepstral Coefficients (MFCC) with Delta and Delta-Delta features and 12 prosodic features (pitch, energy, voicing and speaking-rate measures) as inputs to a small multi-input 2D Convolutional Neural Network (CNN). A Streamlit application provides audio upload, microphone recording, prediction and feature visualisation.
+This project classifies the vocal emotion and the gender of a speaker from audio. For emotion it combines Mel-Frequency Cepstral Coefficients (MFCC) with Delta and Delta-Delta features and 12 prosodic features (pitch, energy, voicing and speaking-rate measures) as inputs to a small multi-input 2D Convolutional Neural Network (CNN). For gender it uses a separate MFCC-only CNN trained on the same split. A Streamlit application provides audio upload, microphone recording, prediction and feature visualisation.
 
 **Research title (Indonesian):** *Klasifikasi Emosi Suara Berdasarkan Fitur MFCC dan Prosodi Menggunakan Multi-Input 2D CNN.*
 
@@ -25,15 +25,15 @@ Speech Emotion Recognition (SER) aims to identify emotional expression from the 
 
 The experiment uses **697 audio clips**: 575 English studio clips from **RAVDESS** (24 actors) and 122 non-studio clips (Indonesian and English recordings in four batches). The data is split by actor or recording batch, so no actor or batch appears in more than one split.
 
-The model predicts three classes: **Angry, Happy and Sad**. It does not predict gender and does not transcribe speech.
+The emotion model predicts three classes: **Angry, Happy and Sad**. The gender model predicts **Female or Male** from voice acoustics only. Neither model transcribes speech.
 
 ### Key Features
 
-- **Emotion prediction** with class probabilities.
+- **Emotion prediction** and **gender prediction**, each with class probabilities.
 - **Audio input options:** upload, microphone recording, or built-in sample clips. Supported formats: `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a`.
 - **Feature visualisation:** waveform before and after preprocessing, and MFCC, Delta and Delta-Delta heatmaps.
 - **Model information tab** with test results and limitations.
-- **Group-based evaluation:** train, validation and test splits share no actor or batch.
+- **Group-based evaluation of the emotion model:** train, validation and test splits share no actor or batch. The gender model is trained and tested on the same split.
 
 ### Honest Summary of Results
 
@@ -42,7 +42,9 @@ The model predicts three classes: **Angry, Happy and Sad**. It does not predict 
 - There is **no Indonesian test set**. On the Indonesian validation batch the model never predicted "angry".
 - In leave-one-batch-out cross-validation the CNN (macro-F1 0.534) did not beat an SVM on summary features (0.613).
 
-The model is a course project result and is not reliable for recordings outside studio-like conditions.
+- **Gender** (156 test clips, saved model): **80.8%** overall, **90.6%** on studio RAVDESS clips (96) and **65.0%** on non-studio recordings (60), where chance is 50% and the gender labels are not independently verified. Across three seeds the overall accuracy is **76.1% ± 4.5**. Almost all errors are female voices predicted as male.
+
+The models are course project results and are not reliable for recordings outside studio-like conditions.
 
 ## Project Architecture / Research Workflow
 
@@ -58,7 +60,11 @@ flowchart TD
     G --> H
     H --> I[Multi-input 2D CNN]
     I --> J[Emotion: Angry, Happy, Sad]
+    F --> L[Z-score with the gender model's train-only statistics]
+    L --> M[MFCC-only gender CNN]
+    M --> N[Gender: Female, Male]
     J --> K[Streamlit results and visualizations]
+    N --> K
 ```
 
 ### Model Architecture
@@ -71,6 +77,10 @@ The deployed model is the "small" variant (6,547 parameters):
 
 L2 regularisation (1e-4) is applied to the Conv2D and Dense layers.
 
+### Gender Model (MFCC-only CNN)
+
+Gender is predicted by `artifacts/gender_model/gender_cnn_best.keras`, trained in `notebooks/DeepLearning_modelling.ipynb` on the same 697 clips and the same split as the emotion model. It takes the `(40, 94, 3)` MFCC tensor, z-scored with the train-only statistics (`artifacts/gender_model/gender_mfcc_normalization.npz`): Gaussian noise (0.03) → three Conv2D blocks (16, 32, 64 filters, batch norm, ReLU, max pooling, dropout 0.20/0.25/0.30) → Global Average Pooling → Dense 64 → Dropout 0.40 → softmax over two classes (female = 0, male = 1). It has 28,210 parameters. Training uses Adam (1e-3), batch size 32, up to 100 epochs, early stopping on validation loss (patience 15) and learning-rate reduction on plateau. Three seeds (42, 43, 44) were trained; the saved model is the one with the lowest validation loss (seed 44).
+
 ### Tools and Technologies
 
 - **Language:** Python
@@ -79,7 +89,7 @@ L2 regularisation (1e-4) is applied to the Conv2D and Dense layers.
 - **Data processing:** NumPy, Pandas and SciPy
 - **Web application:** Streamlit
 - **Visualisation:** Plotly
-- **Model format:** native Keras (`.keras`)
+- **Model format:** native Keras (`.keras`) for both models
 
 ## 🚀 Installation
 
@@ -87,7 +97,7 @@ L2 regularisation (1e-4) is applied to the Conv2D and Dense layers.
 
 - Python compatible with TensorFlow 2.20 to 2.22.
 - pip.
-- The dependencies in `requirements.txt` (TensorFlow is pinned below 2.23 because the model is a Keras 3 `.keras` file).
+- The dependencies in `requirements.txt` (TensorFlow is pinned below 2.23 because both models are Keras 3 `.keras` files).
 - System audio libraries `libsndfile1` and `ffmpeg` on Linux (listed in `packages.txt` for Streamlit deployment).
 
 ### Setup
@@ -139,7 +149,7 @@ L2 regularisation (1e-4) is applied to the Conv2D and Dense layers.
 
 ### Online Application
 
-Deployed app: [Speech Emotion Recognition — Streamlit](https://speech-emotion-gender-recognition-app.streamlit.app/).
+Deployed app: [Speech Emotion & Gender Recognition — Streamlit](https://speech-emotion-gender-recognition-app.streamlit.app/).
 
 ## 📊 Dataset Preparation
 
@@ -161,6 +171,7 @@ Deployed app: [Speech Emotion Recognition — Streamlit](https://speech-emotion-
 |---|---|
 | Total audio clips | 697 (230 angry, 230 happy, 237 sad) |
 | Emotion labels | Angry, Happy, Sad |
+| Gender labels | Female (340), Male (357); non-studio gender labels are not independently verified, and batches 03 and 04 contain both labels |
 | Audio format | WAV |
 | Evaluation approach | Split by actor (RAVDESS) or batch (non-studio) |
 
@@ -175,11 +186,11 @@ Deployed app: [Speech Emotion Recognition — Streamlit](https://speech-emotion-
 
 ### Dataset Metadata
 
-[`artifacts/metadata.csv`](artifacts/metadata.csv) has one row per clip with: `speaker_id` (actor or batch ID), `emotion`, `emotion_id`, `language`, `source` (`ravdess` or `friend_dataset`) and `split`. File paths and gender labels are not included.
+[`artifacts/metadata.csv`](artifacts/metadata.csv) has one row per clip with: `speaker_id` (actor or batch ID), `gender`, `gender_id`, `emotion`, `emotion_id`, `language`, `source` (`ravdess` or `friend_dataset`) and `split`. This is the split of the emotion model. File paths are not included.
 
 ### Download and File Availability
 
-The repository contains the code, model, normalisation statistics, metadata, the training notebook and six example clips in [`sample_audio/`](sample_audio/). **It does not contain the full audio dataset.** Three example clips are held-out RAVDESS test clips. The three Indonesian example clips come from the **validation** split, not the test split. To reproduce the training notebook, obtain RAVDESS and the project recordings separately and place them under `dataset_final/{emotion}/{gender}/`.
+The repository contains the code, model, normalisation statistics, metadata, the training notebook and six example clips in [`sample_audio/`](sample_audio/). **It does not contain the full audio dataset.** Six example clips (three female and three male) are held-out RAVDESS test clips. The three Indonesian example clips come from the **validation** split, not the test split, and their gender labels are unverified. To reproduce the training notebook, obtain RAVDESS and the project recordings separately and place them under `dataset_final/{emotion}/{gender}/`.
 
 ### Preprocessing Pipeline
 
@@ -210,7 +221,7 @@ The notebook compares seven configurations (small and medium CNN, with and witho
 
 ## 📊 Results
 
-### Test Set Performance
+### Emotion: Test Set Performance
 
 156 held-out test clips; mean and standard deviation over three seeds.
 
@@ -224,7 +235,21 @@ The notebook compares seven configurations (small and medium CNN, with and witho
 
 The saved model (seed 42) scores 55.77% accuracy and 0.554 macro-F1 on the test set. This is slightly above the three-seed mean, so report the mean.
 
-### Cross-validation (leave-one-batch-out, macro-F1)
+### Gender: Test Set Performance
+
+156 test clips (the same test set as emotion; saved model, seed 44, selected by validation loss).
+
+| Group | Clips | Gender accuracy |
+|---|---:|---:|
+| All | 156 | **80.8%** |
+| All, mean of 3 seeds | 156 | 76.1% ± 4.5 (71.8%, 75.6%, 80.8%) |
+| Studio RAVDESS | 96 | 90.6% |
+| Non-studio recordings | 60 | 65.0% |
+| Chance level (2 classes) | | 50% |
+
+Confusion matrix (rows true, columns predicted): female 49 / 29, male 1 / 77 (`artifacts/gender_model/confusion_matrix_gender_test.png`). Female recall is 62.8% and male recall 98.7%, so almost all errors are female voices predicted as male. Per-speaker results are in `artifacts/gender_model/gender_breakdown_per_speaker.csv`. The test set has only five speakers (four RAVDESS actors and one non-studio batch): one female actor is classified correctly only 67% of the time and the non-studio batch's female clips only 30%, so a few clips move the overall figure by several points. Non-studio gender labels are unverified, so the non-studio figure is uncertain too. This model replaces the earlier multi-output model (82.0% on a different 139-clip test split); the two numbers are not comparable. Gender is inferred from voice acoustics only and should not be used to make decisions about people.
+
+### Emotion: Cross-validation (leave-one-batch-out, macro-F1)
 
 | Model | Mean ± std |
 |---|---:|
@@ -238,7 +263,7 @@ The CNN is worse than the SVM and equivalent to the Random Forest given the spre
 
 - The non-studio test set is one batch of 60 clips, probably English. **No Indonesian test set exists.**
 - On the Indonesian validation batch all tested configurations collapsed to one or two classes, and the saved model never predicted "angry".
-- Gender labels of some non-studio batches have not been verified, and the origin of batch 02 is unconfirmed.
+- Gender labels of some non-studio batches have not been verified, and the origin of batch 02 is unconfirmed. The gender model was trained with these labels, has only 30 non-studio training clips, and is unreliable on non-studio recordings (65.0% on 60 clips, mostly female clips predicted as male).
 - Results depend on the early-stopping setting: an earlier run with `start_from_epoch=15` selected a larger model with higher RAVDESS but lower non-studio F1.
 
 ### Available Result Files
@@ -253,20 +278,27 @@ The CNN is worse than the SVM and equivalent to the Random Forest given the spre
 -Speech-Emotion-Gender-Recognition/
 ├── .devcontainer/                 # Development container configuration
 ├── artifacts/
-│   ├── plots/                     # Dataset plots, training history, confusion matrix
+│   ├── gender_model/              # MFCC-only gender CNN
+│   │   ├── gender_cnn_best.keras
+│   │   ├── gender_mfcc_normalization.npz
+│   │   ├── confusion_matrix_gender_test.png
+│   │   ├── gender_results.json
+│   │   └── gender_breakdown_per_speaker.csv
+│   ├── plots/                     # Dataset plots, emotion training history and confusion matrix
 │   ├── emotion_cnn_best.keras     # Trained multi-input 2D CNN (Keras 3)
 │   ├── feature_normalization.npz  # Training-set z-score statistics (MFCC and prosodic)
-│   ├── label_maps.json            # Emotion label mapping
+│   ├── label_maps.json            # Emotion and gender label mappings
 │   ├── metadata.csv               # Clip metadata and split assignments
 │   ├── preprocessing_config.json  # Audio and feature extraction settings
-│   └── test_metrics.json          # Test and cross-validation results
+│   └── test_metrics.json          # Emotion and gender results
 ├── assets/                        # Research poster 
 ├── notebooks/
 │   └── DeepLearning_modelling.ipynb  # Preprocessing, experiments, evaluation
 ├── sample_audio/                  # Six example clips and manifest
 ├── src/
 │   ├── audio_pipeline.py          # Preprocessing, MFCC and prosodic features
-│   ├── model_utils.py             # Model loading and inference
+│   ├── model_utils.py             # Emotion model loading and inference
+│   ├── gender_model.py            # Gender model loading and inference
 │   └── visualizations.py          # Waveform, MFCC and probability plots
 ├── app.py                         # Streamlit application
 ├── packages.txt                   # Linux system packages
@@ -280,7 +312,7 @@ This project is a course research project. No journal or conference publication,
 
 A suggested citation for the software repository is:
 
-> Group 8 Inside Out. (n.d.). *Speech Emotion Recognition Using MFCC and Prosodic Features with a Multi-Input 2D CNN* [Computer software]. GitHub. https://github.com/cliffhds/-Speech-Emotion-Gender-Recognition
+> Group 8 Inside Out. (n.d.). *Speech Emotion and Gender Recognition Using MFCC Features and 2D CNNs* [Computer software]. GitHub. https://github.com/cliffhds/-Speech-Emotion-Gender-Recognition
 
 ### Research References
 

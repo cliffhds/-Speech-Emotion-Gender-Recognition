@@ -1,56 +1,101 @@
 [
   {
-    "filename": "ravdess_test_angry.wav",
-    "label": "Angry | English studio (RAVDESS, held-out test)",
+    "filename": "ravdess_test_angry_female.wav",
+    "label": "Angry | Female | English studio (RAVDESS, held-out test)",
     "true_emotion": "angry",
     "language": "en",
     "source": "ravdess",
     "split": "test",
-    "speaker_id": "ravdess_actor_04"
+    "speaker_id": "ravdess_actor_04",
+    "true_gender": "female",
+    "gender_label_verified": true
   },
   {
-    "filename": "ravdess_test_happy.wav",
-    "label": "Happy | English studio (RAVDESS, held-out test)",
+    "filename": "ravdess_test_happy_female.wav",
+    "label": "Happy | Female | English studio (RAVDESS, held-out test)",
     "true_emotion": "happy",
     "language": "en",
     "source": "ravdess",
     "split": "test",
-    "speaker_id": "ravdess_actor_04"
+    "speaker_id": "ravdess_actor_04",
+    "true_gender": "female",
+    "gender_label_verified": true
   },
   {
-    "filename": "ravdess_test_sad.wav",
-    "label": "Sad | English studio (RAVDESS, held-out test)",
+    "filename": "ravdess_test_sad_female.wav",
+    "label": "Sad | Female | English studio (RAVDESS, held-out test)",
     "true_emotion": "sad",
     "language": "en",
     "source": "ravdess",
     "split": "test",
-    "speaker_id": "ravdess_actor_04"
+    "speaker_id": "ravdess_actor_04",
+    "true_gender": "female",
+    "gender_label_verified": true
+  },
+  {
+    "filename": "ravdess_test_angry_male.wav",
+    "label": "Angry | Male | English studio (RAVDESS, held-out test)",
+    "true_emotion": "angry",
+    "language": "en",
+    "source": "ravdess",
+    "split": "test",
+    "speaker_id": "ravdess_actor_01",
+    "true_gender": "male",
+    "gender_label_verified": true
+  },
+  {
+    "filename": "ravdess_test_happy_male.wav",
+    "label": "Happy | Male | English studio (RAVDESS, held-out test)",
+    "true_emotion": "happy",
+    "language": "en",
+    "source": "ravdess",
+    "split": "test",
+    "speaker_id": "ravdess_actor_01",
+    "true_gender": "male",
+    "gender_label_verified": true
+  },
+  {
+    "filename": "ravdess_test_sad_male.wav",
+    "label": "Sad | Male | English studio (RAVDESS, held-out test)",
+    "true_emotion": "sad",
+    "language": "en",
+    "source": "ravdess",
+    "split": "test",
+    "speaker_id": "ravdess_actor_01",
+    "true_gender": "male",
+    "gender_label_verified": true
   },
   {
     "filename": "indonesian_validation_angry.wav",
-    "label": "Angry | Indonesian recording (validation split, NOT held-out test)",
+    "label": "Angry | Male (label unverified) | Indonesian recording (validation split, NOT held-out test)",
     "true_emotion": "angry",
     "language": "id",
     "source": "friend_dataset",
     "split": "val",
-    "speaker_id": "friend_batch_01"
+    "speaker_id": "friend_batch_01",
+    "true_gender": "male",
+    "gender_label_verified": false
   },
   {
     "filename": "indonesian_validation_happy.wav",
-    "label": "Happy | Indonesian recording (validation split, NOT held-out test)",
+    "label": "Happy | Male (label unverified) | Indonesian recording (validation split, NOT held-out test)",
     "true_emotion": "happy",
     "language": "id",
     "source": "friend_dataset",
     "split": "val",
-    "speaker_id": "friend_batch_01"
+    "speaker_id": "friend_batch_01",
+    "true_gender": "male",
+    "gender_label_verified": false
   },
   {
     "filename": "indonesian_validation_sad.wav",
-    "label": "Sad | Indonesian recording (validation split, NOT held-out test)",
+    "label": "Sad | Male (label unverified) | Indonesian recording (validation split, NOT held-out test)",
     "true_emotion": "sad",
     "language": "id",
     "source": "friend_dataset",
     "split": "val",
-    "speaker_id": "friend_batch_01"
+    "speaker_id": "friend_batch_01",
+    "true_gender": "male",
+    "gender_label_verified": false
   }
 ]

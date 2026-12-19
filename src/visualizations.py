@@ -12,6 +12,11 @@ EMOTION_COLORS = {
     "sad": "#4C78A8",
 }
 
+GENDER_COLORS = {
+    "female": "#E56B9A",
+    "male": "#4C86F0",
+}
+
 
 def plot_probability_bars(
     probs: dict[str, float],

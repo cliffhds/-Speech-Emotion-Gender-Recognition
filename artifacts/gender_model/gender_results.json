@@ -1,0 +1,51 @@
+{
+  "selected_seed": 44,
+  "n_test": 156,
+  "test_accuracy": 0.8076923076923077,
+  "test_macro_f1": 0.8012907608695652,
+  "studio_accuracy": 0.90625,
+  "n_studio": 96,
+  "non_studio_accuracy": 0.65,
+  "n_non_studio": 60,
+  "female_recall": 0.6282051282051282,
+  "male_recall": 0.9871794871794872,
+  "confusion_matrix_female_male": [
+    [
+      49,
+      29
+    ],
+    [
+      1,
+      77
+    ]
+  ],
+  "seeds": [
+    {
+      "seed": 42,
+      "epochs": 47,
+      "val_loss": 0.2971310317516327,
+      "val_acc": 0.8661417365074158,
+      "test_acc": 0.717948717948718,
+      "test_macro_f1": 0.695906432748538
+    },
+    {
+      "seed": 43,
+      "epochs": 58,
+      "val_loss": 0.27751633524894714,
+      "val_acc": 0.8818897604942322,
+      "test_acc": 0.7564102564102564,
+      "test_macro_f1": 0.7427083333333333
+    },
+    {
+      "seed": 44,
+      "epochs": 63,
+      "val_loss": 0.2438381314277649,
+      "val_acc": 0.9212598204612732,
+      "test_acc": 0.8076923076923077,
+      "test_macro_f1": 0.8012907608695652
+    }
+  ],
+  "seed_mean_test_accuracy": 0.7606837606837606,
+  "seed_std_test_accuracy": 0.04502416133697752,
+  "chance_accuracy": 0.5
+}

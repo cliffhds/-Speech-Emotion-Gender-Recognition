@@ -1,0 +1,7 @@
+source,speaker,gender,akurasi,klip
+friend_dataset,friend_batch_02,female,0.3,30
+friend_dataset,friend_batch_02,male,1.0,30
+ravdess,ravdess_actor_01,male,1.0,24
+ravdess,ravdess_actor_04,female,1.0,24
+ravdess,ravdess_actor_22,female,0.6666666666666666,24
+ravdess,ravdess_actor_23,male,0.9583333333333334,24
