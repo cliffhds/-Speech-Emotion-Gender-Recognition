@@ -10,5 +10,19 @@
   },
   "sample_rate": 16000,
   "duration_seconds": 3.0,
-  "n_mfcc": 40
+  "n_mfcc": 40,
+  "prosodic_feature_names": [
+    "f0_mean",
+    "f0_std",
+    "f0_min",
+    "f0_max",
+    "f0_range",
+    "f0_median",
+    "f0_slope",
+    "voiced_ratio",
+    "rms_mean",
+    "rms_std",
+    "zcr_mean",
+    "segments_per_sec"
+  ]
 }

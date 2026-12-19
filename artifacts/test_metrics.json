@@ -1,18 +1,67 @@
 {
-  "emotion_test_accuracy": 0.5179856115107914,
-  "emotion_test_macro_f1": 0.4558265582655827,
-  "majority_class_baseline_train": 0.33811475409836067,
-  "test_samples": 139,
-  "per_gender_emotion_metrics": {
-    "female": {
-      "n_samples": 82,
-      "accuracy": 0.5609756097560976,
-      "macro_f1": 0.49323259479002507
+  "model": "small multi-input CNN (MFCC 40x94x3 + 12 prosodic features), emotion only",
+  "n_clips": 697,
+  "test_samples": 156,
+  "emotion_test_accuracy_mean_3_seeds": 0.5384615384615384,
+  "emotion_test_accuracy_std": 0.019230769230769218,
+  "emotion_test_macro_f1_mean_3_seeds": 0.5310852902530501,
+  "emotion_test_macro_f1_std": 0.023777344654300047,
+  "ravdess_test_macro_f1_mean": 0.5776439114767239,
+  "non_studio_test_macro_f1_mean": 0.4122725540124663,
+  "ravdess_test_accuracy_mean": 0.5763888888888888,
+  "non_studio_test_accuracy_mean": 0.4777777777777778,
+  "chance_level": 0.3333333333333333,
+  "saved_model_seed": 42,
+  "saved_model_test_accuracy": 0.5576923076923077,
+  "saved_model_test_macro_f1": 0.5536098658337244,
+  "cv_macro_f1": {
+    "CNN": {
+      "mean": 0.5340124439230507,
+      "std": 0.031875630713638456
     },
-    "male": {
-      "n_samples": 57,
-      "accuracy": 0.45614035087719296,
-      "macro_f1": 0.3926166426166426
+    "RandomForest": {
+      "mean": 0.5567247300115302,
+      "std": 0.07105846785218169
+    },
+    "SVM-RBF": {
+      "mean": 0.6131805140247584,
+      "std": 0.0407189674463259
     }
-  }
+  },
+  "per_seed": [
+    {
+      "seed": 42,
+      "accuracy": 0.5576923076923077,
+      "macro_f1": 0.5536098658337244,
+      "ravdess_test_acc": 0.6041666666666666,
+      "friend_test_acc": 0.48333333333333334,
+      "ravdess_test_f1": 0.6071355003501834,
+      "friend_test_f1": 0.4233898305084746,
+      "val_selection_score": 0.47299081868754,
+      "val_loss": 0.9882196187973022
+    },
+    {
+      "seed": 43,
+      "accuracy": 0.5192307692307693,
+      "macro_f1": 0.5062272406233661,
+      "ravdess_test_acc": 0.5208333333333334,
+      "friend_test_acc": 0.5166666666666667,
+      "ravdess_test_f1": 0.5210419605757147,
+      "friend_test_f1": 0.4324194324194324,
+      "val_selection_score": 0.4647804634143432,
+      "val_loss": 1.0294972658157349
+    },
+    {
+      "seed": 44,
+      "accuracy": 0.5384615384615384,
+      "macro_f1": 0.5334187643020595,
+      "ravdess_test_acc": 0.6041666666666666,
+      "friend_test_acc": 0.43333333333333335,
+      "ravdess_test_f1": 0.6047542735042736,
+      "friend_test_f1": 0.38100839910949197,
+      "val_selection_score": 0.4544484272907374,
+      "val_loss": 1.0092387199401855
+    }
+  ],
+  "note": "Non-studio test is one batch of 60 clips; no Indonesian test set. Report the 3-seed mean, not the saved model's score."
 }
