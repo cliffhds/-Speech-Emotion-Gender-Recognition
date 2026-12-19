@@ -5,7 +5,7 @@
 
 > **Version note:** This version of the project predicts **emotion only** (Angry, Happy, Sad). An earlier version predicted emotion and gender with a multi-output CNN. The research poster in `assets/` still shows that earlier version (699 clips, multi-output model), so its numbers do not match this README.
 
-## Research Poster (earlier version)
+## Research Poster
 
 <p align="center">
   <img src="assets/research-poster.png" alt="Research poster of the earlier multi-output version" width="850">
@@ -260,7 +260,7 @@ The CNN is worse than the SVM and equivalent to the Random Forest given the spre
 │   ├── metadata.csv               # Clip metadata and split assignments
 │   ├── preprocessing_config.json  # Audio and feature extraction settings
 │   └── test_metrics.json          # Test and cross-validation results
-├── assets/                        # Research poster (earlier version)
+├── assets/                        # Research poster 
 ├── notebooks/
 │   └── DeepLearning_modelling.ipynb  # Preprocessing, experiments, evaluation
 ├── sample_audio/                  # Six example clips and manifest
